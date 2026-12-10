@@ -324,7 +324,7 @@ export class Terrain {
     trees.colorSpace = THREE.NoColorSpace;
     trees.flipY = false;
     // (the default afternoon sun: elevation 29, azimuth 68 degrees; light() sets it with the time of day)
-    this.farG = { noise, trees, canvas: tc, on: uniform(PERF.fartrees ? 1 : 0), sunOff: uniform(new THREE.Vector2(8.4, 3.4)), shadeK: uniform(1) };
+    this.farG = { noise, trees, canvas: tc, on: uniform(0), sunOff: uniform(new THREE.Vector2(8.4, 3.4)), shadeK: uniform(1) };
   }
 
   /** (V9) The tree map from the trees and bushes as placed: R the soft shade round each, G its crown. */
@@ -422,74 +422,30 @@ export class Terrain {
     this.cloud.update();
   }
 
-  /** Trees and bushes: instanced, along the track 15 to 45 m out and round the airfield, swaying in the wind. */
+  /** Vegetation removed: keep empty compatibility objects for the existing update/apply flow. */
   _trees() {
-    const trees = [];
-    const bushes = [];
-    // along the track
-    for (let i = 0; i < LINE.length; i += 9) {
-      const p = LINE[i];
-      for (const side of [-1, 1]) {
-        if (hash(i, side, 1) < 0.35) continue;
-        const off = TRACK_WIDTH / 2 + 18 + hash(i, side, 2) * 30;
-        const lx = -Math.cos(p.yaw) * side;
-        const lz = Math.sin(p.yaw) * side;
-        const x = p.x + lx * off + (hash(i, side, 3) - 0.5) * 8;
-        const z = p.z + lz * off + (hash(i, side, 4) - 0.5) * 8;
-        if (fieldAt(x, z) < 12) continue;
-        (hash(i, side, 5) < 0.62 ? trees : bushes).push([x, z, hash(i, side, 6)]);
-      }
-    }
-    // round the airfield: a loose belt outside the apron
-    for (let k = 0; k < 260; k++) {
-      const a = hash(k, 11) * Math.PI * 2;
-      const x = (APRON.x0 + APRON.x1) / 2 + Math.sin(a) * (180 + hash(k, 12) * 120);
-      const z = (APRON.z0 + APRON.z1) / 2 + Math.cos(a) * (220 + hash(k, 13) * 120);
-      if (fieldAt(x, z) < 14) continue;
-      (hash(k, 14) < 0.55 ? trees : bushes).push([x, z, hash(k, 15)]);
-    }
-    // ((V8) copses: 40 groups of 4 to 12 trees with bushes at their edges, 110 to 750 m out, on open ground)
-    for (let c = 0; c < 40; c++) {
-      const a = hash(c, 21) * Math.PI * 2;
-      const r = 110 + hash(c, 22) * 640;
-      const cx = Math.sin(a) * r;
-      const cz = Math.cos(a) * r;
-      if (fieldAt(cx, cz) < 30) continue;
-      const n = 4 + Math.floor(hash(c, 23) * 9);
-      const rad = 5 + n * 0.9;
-      for (let k = 0; k < n + 4; k++) {
-        const aa = hash(c, k, 24) * Math.PI * 2;
-        const rr = Math.sqrt(hash(c, k, 25)) * rad * (k >= n ? 1.4 : 1);
-        const x = cx + Math.sin(aa) * rr;
-        const z = cz + Math.cos(aa) * rr;
-        if (fieldAt(x, z) < 12) continue;
-        (k < n ? trees : bushes).push([x, z, hash(c, k, 26)]);
-      }
-    }
-    this.treeCount = trees.length;
-    this.bushCount = bushes.length;
-    // ((V8) flora.js: three tree shapes with near and far versions, shadow proxies, bushes; the grass)
-    const deps = { fieldAt, terrainAt, groundY: (x, z) => (PERF.terrain ? terrainAt(x, z) : 0), wind: WEATHER.u, wash: this.wash, car: this.carU, layer: DETAIL_LAYER };
-    this.flora = new Trees(this.group, trees, bushes, deps);
-    this.flora.farNew = PERF.fartrees;
-    this._treeMap(this.flora.items, this.flora.bushItems);
+    this.treeCount = 0;
+    this.bushCount = 0;
+    this.flora = {
+      visible: false,
+      farNew: false,
+      update() { return false; },
+      _showFar() {},
+    };
     this.trees = this.flora;
-    this.bushes = this.flora.bushIM;
-    this._floraDeps = deps;
+    this.bushes = null;
+    this._floraDeps = null;
   }
 
-  /** (V8) The grass (flora.js): clumps of blades round the camera, in its view, thinning with distance. */
+  /** Grass removed; terrain and the rest of the scene remain unchanged. */
   _grass() {
-    this.grassField = new Grass(this.group, this._floraDeps);
-    this.grass = this.grassField.mesh;
+    this.grassField = null;
+    this.grass = { visible: false };
   }
 
-  /** (V8) for tools/v7_shots.js camAt: the grass round a camera placed by hand */
-  _fillGrass() {
-    const cam = window.demo && window.demo.camera;
-    if (cam) this.grassField.update(cam, PERF.terrain, true);
-  }
-
+  /** Retained for compatibility with existing debug helpers; there is no grass to fill. */
+  _fillGrass() {}
+  
   /** Edge lights along the track and round the helipad, marker boards, tyre walls at the hairpins, the wind sock. */
   _furniture() {
     // edge lights: every 40 m both sides of the track (1.5 m off the kerb), 16 round the helipad, along the apron's edge
@@ -704,7 +660,6 @@ export class Terrain {
     // ((V9) the far trees' tiered versions and the far ground's variation and shade, or V8's)
     this.flora.farNew = PERF.fartrees;
     this.flora._showFar();
-    this.farG.on.value = PERF.fartrees ? 1 : 0;
     for (const o of this.tyreWalls || []) o.off = !PERF.furniture;
   }
 }
