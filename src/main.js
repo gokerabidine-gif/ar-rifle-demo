@@ -680,6 +680,8 @@ async function main() {
   const canvas = ui.canvas;
   const captured = () => document.pointerLockElement === canvas;
   let dragging = false;
+  let dragX = 0;
+  let dragY = 0;
   canvas.addEventListener('pointerdown', (ev) => {
     if (captured()) {
       if (ev.button === 0) {
@@ -689,6 +691,8 @@ async function main() {
       return;
     }
     dragging = true;
+    dragX = ev.clientX;
+    dragY = ev.clientY;
     canvas.setPointerCapture(ev.pointerId);
     if (ev.button === 2) input.aimHeld = true;
     else if (ev.pointerType === 'mouse' && ev.button === 0 && canvas.requestPointerLock) {
@@ -698,8 +702,15 @@ async function main() {
   });
   canvas.addEventListener('pointermove', (ev) => {
     if (!captured() && !dragging) return;
-    input.lookX += ev.movementX;
-    input.lookY += ev.movementY;
+    if (ev.pointerType === 'touch') {
+      input.lookX += ev.clientX - dragX;
+      input.lookY += ev.clientY - dragY;
+      dragX = ev.clientX;
+      dragY = ev.clientY;
+    } else {
+      input.lookX += ev.movementX;
+      input.lookY += ev.movementY;
+    }
   });
   const pointerUp = (ev) => {
     if (ev.button === 0) input.fireMouse = false;
