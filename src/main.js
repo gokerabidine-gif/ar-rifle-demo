@@ -56,6 +56,7 @@ const ui = {
   camera: $('btn-camera'),
   fresh: $('btn-new'),
   autoRun: $('btn-auto-run'),
+  highGraphics: $('btn-high-graphics'),
   picture: $('picture'),
   footHud: $('foot-hud'),
   carHud: $('car-hud'),
@@ -271,7 +272,8 @@ async function main() {
   const setQuality = (quality) => {
     if (ui.picture) ui.picture.textContent = quality === 'full' ? 'Full' : 'Plain';
   };
-  setQuality(look.quality);
+  look.quality = 'full';
+  setQuality('full');
 
   // ---------------------------------------------------------------- input
   const input = {
@@ -743,6 +745,11 @@ async function main() {
   ui.aim.addEventListener('click', () => setAimToggle(!input.aimToggle));
   ui.camera.addEventListener('click', () => setCamera(cameraMode + 1));
   ui.fresh.addEventListener('click', nextBody);
+  ui.highGraphics.addEventListener('click', () => {
+    look.quality = 'full';
+    setQuality('full');
+    ui.highGraphics.classList.add('down');
+  });
   for (const button of [ui.fire, ui.reload, ui.aim, ui.swap, ui.camera, ui.fresh]) {
     button.addEventListener('keydown', (ev) => ev.code === 'Space' && ev.preventDefault()); // Space fires, never clicks
     button.addEventListener('click', () => button.blur());
