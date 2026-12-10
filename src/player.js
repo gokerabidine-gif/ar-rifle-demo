@@ -9,8 +9,8 @@ import { SPEED, Smooth, damp, wrapAngle } from './character.js';
 import { Move, pivotFor } from './moves.js';
 import { onStairs } from './ground.js';
 
-const ACCELERATION = 10; // m/s^2
-const BRAKING = 13;
+const ACCELERATION = 8.5; // m/s^2, softer take-off without reducing top speed
+const BRAKING = 11.5; // smoother release without a sudden stop
 const RADIUS = 0.34; // the character's footprint
 const LOOK = 0.0023; // rad per pixel of mouse travel
 const PITCH_MIN = -1.2;
@@ -238,7 +238,7 @@ export class Player {
       } else if (moving && !this._pending) targetYaw = Math.atan2(-_dir.x, -_dir.z);
       const off = wrapAngle(targetYaw - this.yaw);
       this._yaw.x = this.yaw;
-      this.yaw = wrapAngle(this._yaw.to(this.yaw + off, strafe ? 0.12 : sprinting ? 0.16 : 0.11, dt, strafe ? 10 : 11));
+      this.yaw = wrapAngle(this._yaw.to(this.yaw + off, strafe ? 0.15 : sprinting ? 0.18 : 0.13, dt, strafe ? 9 : 10));
 
       if (moving && !strafe) {
         // Run where the body faces, and ease off through a sharp turn so the legs can follow it.
@@ -250,7 +250,7 @@ export class Player {
       // Ease into and out of a pace: speed builds and dies away on a curve, never a straight ramp.
       // (Waiting for the footfall that an about-turn begins on, the body keeps its pace.)
       if (!this._pending) {
-        const time = moving ? 0.17 : 0.2;
+        const time = moving ? 0.20 : 0.22;
         this._vx.x = this.vel.x;
         this._vz.x = this.vel.z;
         this.vel.x = this._vx.to(_dir.x, time, dt, moving ? ACCELERATION * 1.6 : BRAKING * 1.6);
