@@ -84,19 +84,25 @@
       </div>
     </div>
 
-    <div id="touch-controls" aria-label="Mobile controls">
-      <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="stick-ring"><div id="stick-knob"></div></div></div>
-      <div class="touch-actions">
-        <button class="touch-btn fire-touch" data-key="Space">FIRE</button>
-        <button class="touch-btn" data-key="KeyQ">AIM</button>
-        <button class="touch-btn" data-key="ShiftLeft">RUN</button>
-        <button class="touch-btn" data-key="KeyC">CROUCH</button>
-        <button class="touch-btn" data-key="KeyR">RELOAD</button>
-        <button class="touch-btn" data-key="KeyE">WEAPON</button>
-        <button class="touch-btn" data-key="KeyT">ENTER / EXIT</button>
-        <button class="touch-btn" data-key="KeyV">CAMERA</button>
-        <button class="touch-btn" data-key="KeyN">CHARACTER</button>
+    <div id="touch-controls" aria-label="PUBG-style mobile controls">
+      <div id="move-stick" class="stick" aria-label="Movement joystick">
+        <div class="stick-ring"><span class="stick-center">MOVE</span><div id="stick-knob"></div></div>
       </div>
+      <div class="touch-top-actions">
+        <button class="touch-btn touch-small" data-key="KeyV" aria-label="Change camera"><span class="touch-icon">◉</span><small>CAM</small></button>
+        <button class="touch-btn touch-small" data-key="KeyN" aria-label="Change character"><span class="touch-icon">♟</span><small>PLAYER</small></button>
+      </div>
+      <div class="touch-left-actions">
+        <button class="touch-btn touch-medium" data-key="KeyC" aria-label="Crouch"><span class="touch-icon">▣</span><small>CROUCH</small></button>
+        <button class="touch-btn touch-medium" data-key="ShiftLeft" aria-label="Sprint"><span class="touch-icon">➤</span><small>SPRINT</small></button>
+      </div>
+      <div class="touch-combat">
+        <button class="touch-btn touch-medium" data-key="KeyR" aria-label="Reload"><span class="touch-icon">↻</span><small>RELOAD</small></button>
+        <button class="touch-btn touch-medium" data-key="KeyE" aria-label="Switch weapon"><span class="touch-icon">⇄</span><small>WEAPON</small></button>
+        <button class="touch-btn touch-aim" data-key="KeyQ" aria-label="Aim"><span class="touch-icon">⌖</span><small>AIM</small></button>
+        <button class="touch-btn touch-fire" data-key="Space" aria-label="Fire"><span class="touch-icon">✦</span><small>FIRE</small></button>
+      </div>
+      <button class="touch-btn touch-interact" data-key="KeyT" aria-label="Enter or exit vehicle"><span class="touch-icon">↔</span><small>ENTER</small></button>
     </div>
     <script>
       (() => {
@@ -112,7 +118,7 @@
         };
         document.querySelectorAll('#touch-controls [data-key]').forEach(button => {
           const code = button.dataset.key;
-          const down = ev => { ev.preventDefault(); button.setPointerCapture?.(ev.pointerId); button.classList.add('down'); send(code, true); };
+          const down = ev => { ev.preventDefault(); if (button.setPointerCapture) button.setPointerCapture(ev.pointerId); button.classList.add('down'); send(code, true); };
           const up = ev => { ev.preventDefault(); button.classList.remove('down'); send(code, false); };
           button.addEventListener('pointerdown', down);
           ['pointerup','pointercancel','lostpointercapture'].forEach(type => button.addEventListener(type, up));
