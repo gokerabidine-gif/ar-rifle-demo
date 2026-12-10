@@ -17,13 +17,13 @@ const PITCH_MIN = -1.2;
 const PITCH_MAX = 1.1;
 const SHOULDER_HOLD = 0.5; // s the rifle stays up after the trigger is let go
 const READY_HOLD = 2.4; // s it then stays at the ready before going back down
-const SIGHTED_SPEED = 1.15; // m/s while looking down the sights
-const SPRINT_AFTER = 0.65; // s of running before it becomes a sprint
+const SIGHTED_SPEED = 1.8; // m/s while looking down the sights
+const SPRINT_AFTER = 0.35; // s of running before it becomes a sprint
 // Share of the forward pace kept stepping sideways and backing up. Side steps cannot be long
 // (the trailing foot only closes up to the leading one, it never crosses it, so each cycle
 // the feet open as wide as the ground covered), so they come quicker and cover less ground.
-const SIDE_PACE = 0.6;
-const BACK_PACE = 0.75;
+const SIDE_PACE = 0.78;
+const BACK_PACE = 0.85;
 const LOOK_FREE = 0.9; // rad the view can leave a standing, carried body before it turns after it
 // Turning on the spot: shouldered, the trunk and head take the view this far round (rad) before the
 // legs turn; a turn is not begun for less than PIVOT_LEAST.
@@ -40,7 +40,7 @@ const RUN_TURN_SPEED = 2.6;
 // The crouch: C toggles it; Shift (a run) or the jog stands the body up. Crouched it walks at
 // CROUCH_SPEED forward (the same pace ellipse sideways and back). Going down or coming up standing
 // plays the authored clip (rifle-crouch-down / -up); moving, the crouch blends in over CROUCH_TIME.
-export const CROUCH_SPEED = 1.0;
+export const CROUCH_SPEED = 1.35;
 const CROUCH_TIME = 0.35;
 const STAIRS_WALK = 0.85; // m/s on stairs: a tread a step at the walk's cadence
 const STAIRS_RUN = 1.9;
