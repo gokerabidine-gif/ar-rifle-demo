@@ -830,7 +830,7 @@ export class Character {
     const F = this._fadeW;
     const loops = Math.max(0, 1 - W - F);
     const move = this._move;
-    let effort = this._effort.to(wanted, wanted > this._effort.x ? 0.06 : s.moving ? 0.4 : 0.15, dt);
+    let effort = this._effort.to(wanted, wanted > this._effort.x ? 0.08 : s.moving ? 0.24 : 0.18, dt);
     // (and once they are out of sight under one that hands over to a loop, they are that loop
     // alone: let go of part way, it hands over to the loop it was heading for, not to a walk and a
     // jog stepping out of time with each other)
