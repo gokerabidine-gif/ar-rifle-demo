@@ -2005,7 +2005,9 @@ async function main() {
   renderer.setAnimationLoop((now) => {
     const elapsed = Math.max(0, Math.min(now - lastCallback, 100));
     lastCallback = now;
-    frameDebt += elapsed;
+    // Discard stale frame debt after a hitch instead of trying to catch up at maximum cadence.
+    // This keeps 90 Hz pacing on fast displays without a burst of back-to-back frames after a slow frame.
+    frameDebt = Math.min(TARGET_FRAME_MS, frameDebt + elapsed);
     if (frameDebt + 0.25 < TARGET_FRAME_MS) return;
     frameDebt = Math.max(0, frameDebt - TARGET_FRAME_MS);
     const dt = THREE.MathUtils.clamp((now - last) / 1000, 0, 0.05) * timeScale; // the first timestamp can predate `last`
