@@ -391,3 +391,155 @@ kbd {
   .bottom-right { bottom:8px; right:8px; min-width:90px; padding:6px 8px; }
   #foot-hud .ammo { font-size:25px; }
 }
+ 
+
+/* PUBG-inspired mobile HUD: translucent tactical buttons with clear action hierarchy. */
+#touch-controls {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#touch-controls button, #move-stick { pointer-events:auto; touch-action:none; }
+.stick {
+  position:absolute;
+  left:clamp(10px, 2.5vw, 26px);
+  bottom:clamp(12px, 3vh, 28px);
+  width:clamp(116px, 17vw, 148px);
+  height:clamp(116px, 17vw, 148px);
+  display:grid;
+  place-items:center;
+}
+.stick-ring {
+  position:relative;
+  width:100%;
+  height:100%;
+  border:2px solid rgba(238,245,250,.56);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(40,52,62,.32),rgba(5,10,16,.42));
+  box-shadow:inset 0 0 22px #0008,0 3px 14px #0006;
+  display:grid;
+  place-items:center;
+}
+.stick-center {
+  position:absolute;
+  color:#ffffff70;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.16em;
+  pointer-events:none;
+}
+#stick-knob {
+  position:absolute;
+  width:42%;
+  height:42%;
+  border-radius:50%;
+  background:linear-gradient(145deg,rgba(245,249,252,.82),rgba(151,165,178,.62));
+  border:2px solid rgba(255,255,255,.86);
+  box-shadow:0 3px 12px #0009,inset 0 1px 2px #fff9;
+  pointer-events:none;
+}
+.touch-btn {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:4px;
+  border:1.5px solid rgba(255,255,255,.52);
+  border-radius:50%;
+  color:#fff;
+  background:linear-gradient(145deg,rgba(37,48,58,.72),rgba(5,10,16,.58));
+  box-shadow:0 3px 12px #0008,inset 0 1px 0 #ffffff24;
+  text-shadow:0 1px 3px #000;
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+.touch-btn small {
+  font-size:8px;
+  line-height:1;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+.touch-icon {
+  font-size:clamp(19px,3vw,25px);
+  line-height:1;
+  font-weight:800;
+}
+.touch-btn.down {
+  background:linear-gradient(145deg,rgba(255,190,90,.98),rgba(213,119,35,.95));
+  color:#17120b;
+  border-color:#ffe0a8;
+  text-shadow:none;
+  transform:scale(.96);
+}
+.touch-top-actions {
+  position:absolute;
+  top:clamp(12px,3vh,28px);
+  right:16px;
+  display:flex;
+  gap:10px;
+}
+.touch-small { width:48px;height:48px; }
+.touch-left-actions {
+  position:absolute;
+  left:clamp(10px,2.5vw,26px);
+  bottom:clamp(150px,22vh,205px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.touch-medium { width:54px;height:54px; }
+.touch-combat {
+  position:absolute;
+  right:clamp(12px,3vw,32px);
+  bottom:clamp(16px,4vh,38px);
+  width:clamp(190px,32vw,258px);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(2,66px);
+  gap:8px;
+  align-items:center;
+  justify-items:center;
+}
+.touch-combat .touch-medium { width:52px;height:52px; }
+.touch-aim { grid-column:2;grid-row:2;width:58px;height:58px; }
+.touch-fire {
+  grid-column:3;
+  grid-row:1 / span 2;
+  width:clamp(70px,12vw,88px);
+  height:clamp(70px,12vw,88px);
+  border-width:2px;
+  border-color:rgba(255,220,205,.86);
+  background:linear-gradient(145deg,rgba(191,62,46,.9),rgba(100,24,22,.82));
+}
+.touch-fire .touch-icon { font-size:30px; }
+.touch-interact {
+  position:absolute;
+  left:50%;
+  bottom:clamp(20px,5vh,46px);
+  width:52px;
+  height:52px;
+  transform:translateX(-50%);
+}
+.touch-interact.down { transform:translateX(-50%) scale(.96); }
+@media (pointer:coarse), (max-width:760px) {
+  #touch-controls { display:block; }
+  .top-left { top:7px;left:7px;padding:5px 7px; }
+  .top-left .title { font-size:11px; }
+  .top-right { top:7px;right:7px;padding:5px 7px;font-size:10px; }
+  .bottom-left { display:none; }
+  .bottom-right { bottom:5px;right:6px;min-width:82px;padding:4px 7px; }
+  #foot-hud .ammo { font-size:23px; }
+}
+@media (max-width:390px) {
+  .touch-combat { right:7px;width:190px;grid-template-rows:repeat(2,58px);gap:5px; }
+  .touch-combat .touch-medium { width:46px;height:46px; }
+  .touch-aim { width:52px;height:52px; }
+  .touch-fire { width:68px;height:68px; }
+  .touch-left-actions { bottom:145px; }
+  .touch-medium { width:48px;height:48px; }
+}
