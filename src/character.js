@@ -1986,10 +1986,15 @@ export class Character {
         _b.copy(this._toe).applyQuaternion(foot.quat);
         const away = this.bones[foot.side + 'UpLeg'].getWorldPosition(_a).distanceTo(_b.subVectors(foot.heldBall, _b)) / this._legLength;
         const turn = wrapAngle(foot.heldYaw - foot.clipYaw);
-        if (Math.abs(turn) > LOCK.turn) foot.heldYaw = foot.clipYaw + Math.sign(turn) * LOCK.turn;
+        // At full sprint, release a planted foot before the leg is pulled into an
+        // unnaturally straight pose. Keep the regular limits for walk and jog.
+        const sprint = THREE.MathUtils.clamp(this._blendNow.sprint, 0, 1);
+        const reachLimit = mix(LOCK.reach, 0.88, sprint);
+        const turnLimit = mix(LOCK.turn, 0.62, sprint);
+        if (Math.abs(turn) > turnLimit) foot.heldYaw = foot.clipYaw + Math.sign(turn) * turnLimit;
         // (a walk blended with a run disagrees about when a foot is down: the clip lifting
         // the foot is as good as its contact curve saying so)
-        if (foot.contact < 0.5 || lift > LOCK.low * 1.5 || away > LOCK.reach) {
+        if (foot.contact < 0.5 || lift > LOCK.low * 1.5 || away > reachLimit) {
           // stretched off a foot the clip still has down: not caught again before the next step
           foot.wait = foot.contact >= 0.5 && lift <= LOCK.low * 1.5;
           // let go, moving with the held foot (still) rather than with the clip's
