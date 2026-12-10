@@ -84,6 +84,65 @@
       </div>
     </div>
 
+    <div id="touch-controls" aria-label="Mobile controls">
+      <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="stick-ring"><div id="stick-knob"></div></div></div>
+      <div class="touch-actions">
+        <button class="touch-btn fire-touch" data-key="Space">FIRE</button>
+        <button class="touch-btn" data-key="KeyQ">AIM</button>
+        <button class="touch-btn" data-key="ShiftLeft">RUN</button>
+        <button class="touch-btn" data-key="KeyC">CROUCH</button>
+        <button class="touch-btn" data-key="KeyR">RELOAD</button>
+        <button class="touch-btn" data-key="KeyE">WEAPON</button>
+        <button class="touch-btn" data-key="KeyT">ENTER / EXIT</button>
+        <button class="touch-btn" data-key="KeyV">CAMERA</button>
+        <button class="touch-btn" data-key="KeyN">CHARACTER</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const active = new Set();
+        const send = (code, down) => {
+          if (down && active.has(code)) return;
+          if (!down && !active.has(code)) return;
+          if (down) active.add(code); else active.delete(code);
+          window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
+            code, key: code === 'Space' ? ' ' : code.replace(/^(Key|Digit)/, ''),
+            bubbles: true, cancelable: true
+          }));
+        };
+        document.querySelectorAll('#touch-controls [data-key]').forEach(button => {
+          const code = button.dataset.key;
+          const down = ev => { ev.preventDefault(); button.setPointerCapture?.(ev.pointerId); button.classList.add('down'); send(code, true); };
+          const up = ev => { ev.preventDefault(); button.classList.remove('down'); send(code, false); };
+          button.addEventListener('pointerdown', down);
+          ['pointerup','pointercancel','lostpointercapture'].forEach(type => button.addEventListener(type, up));
+        });
+        const stick = document.getElementById('move-stick');
+        const knob = document.getElementById('stick-knob');
+        let pointer = null, dirs = [];
+        const updateStick = ev => {
+          const r = stick.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height/2;
+          let dx=ev.clientX-cx, dy=ev.clientY-cy, max=r.width*.34;
+          const len=Math.hypot(dx,dy), scale=len>max?max/len:1; dx*=scale; dy*=scale;
+          knob.style.transform=`translate(${dx}px,${dy}px)`;
+          const next=[];
+          if (Math.hypot(dx,dy)>max*.2) {
+            if (dy < -max*.25) next.push('KeyW');
+            if (dy > max*.25) next.push('KeyS');
+            if (dx < -max*.25) next.push('KeyA');
+            if (dx > max*.25) next.push('KeyD');
+          }
+          dirs.forEach(k=>{if(!next.includes(k))send(k,false)});
+          next.forEach(k=>{if(!dirs.includes(k))send(k,true)});
+          dirs=next;
+        };
+        stick.addEventListener('pointerdown', ev=>{ev.preventDefault();pointer=ev.pointerId;stick.setPointerCapture(pointer);updateStick(ev)});
+        stick.addEventListener('pointermove', ev=>{if(ev.pointerId===pointer)updateStick(ev)});
+        const stop=ev=>{if(pointer!==null && ev.pointerId===pointer){dirs.forEach(k=>send(k,false));dirs=[];pointer=null;knob.style.transform='translate(0,0)'}};
+        stick.addEventListener('pointerup',stop); stick.addEventListener('pointercancel',stop); stick.addEventListener('lostpointercapture',stop);
+        window.addEventListener('blur',()=>{[...active].forEach(k=>send(k,false));dirs.forEach(k=>send(k,false));dirs=[];});
+      })();
+    </script>
     <div id="wasted" hidden><span>WASTED</span></div>
 
     <div id="loading">Loading…</div>
