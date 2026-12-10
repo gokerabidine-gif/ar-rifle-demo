@@ -585,7 +585,7 @@ export class Terrain {
       // (from high up there is nothing to see of it: none above 60 m over the ground)
       const low = p.y - terrainAt(p.x, p.z) < 60;
       this.grass.visible = low && this.show.grass;
-      if (low && this.show.grass) this.grassField.update(camera, PERF.terrain);
+      if (low && this.show.grass && this.grassField) this.grassField.update(camera, PERF.terrain);
       this.flora.update(camera);
     }
     if (heli && heli.ready) {
