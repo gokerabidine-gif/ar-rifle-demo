@@ -2005,11 +2005,16 @@ async function main() {
   renderer.setAnimationLoop((now) => {
     const elapsed = Math.max(0, Math.min(now - lastCallback, 100));
     lastCallback = now;
-    // Discard stale frame debt after a hitch instead of trying to catch up at maximum cadence.
-    // This keeps 90 Hz pacing on fast displays without a burst of back-to-back frames after a slow frame.
-    frameDebt = Math.min(TARGET_FRAME_MS, frameDebt + elapsed);
-    if (frameDebt + 0.25 < TARGET_FRAME_MS) return;
-    frameDebt = Math.max(0, frameDebt - TARGET_FRAME_MS);
+    // If the display callback itself is slower than the target, render once and
+    // discard old debt. On faster displays, carry the fractional remainder so the
+    // game can schedule 90 FPS instead of accidentally rendering only every other 120 Hz callback.
+    if (elapsed >= TARGET_FRAME_MS) {
+      frameDebt = 0;
+    } else {
+      frameDebt += elapsed;
+      if (frameDebt + 0.25 < TARGET_FRAME_MS) return;
+      frameDebt = Math.max(0, frameDebt - TARGET_FRAME_MS);
+    }
     const dt = THREE.MathUtils.clamp((now - last) / 1000, 0, 0.05) * timeScale; // the first timestamp can predate `last`
     last = now;
     if (frames < 2) performance.mark(`load:frame${frames + 1}-start`);
