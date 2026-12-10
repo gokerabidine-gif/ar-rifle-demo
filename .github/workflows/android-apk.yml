@@ -43,11 +43,11 @@ jobs:
           p = files[0]
           s = p.read_text()
           if "preferredRefreshRate = 90f" not in s:
-              s = s.replace("import android.os.Bundle;", "import android.os.Bundle;\\nimport android.view.WindowManager;")
+              s = s.replace("import android.os.Bundle;", "import android.os.Bundle;\nimport android.view.WindowManager;")
               marker = "super.onCreate(savedInstanceState);"
               if marker not in s:
                   raise SystemExit("MainActivity onCreate marker not found")
-              s = s.replace(marker, marker + "\\n        WindowManager.LayoutParams displayParams = getWindow().getAttributes();\\n        displayParams.preferredRefreshRate = 90f;\\n        getWindow().setAttributes(displayParams);", 1)
+              s = s.replace(marker, marker + "\n        WindowManager.LayoutParams displayParams = getWindow().getAttributes();\n        displayParams.preferredRefreshRate = 90f;\n        getWindow().setAttributes(displayParams);", 1)
               p.write_text(s)
           PY
       - name: Build debug APK
