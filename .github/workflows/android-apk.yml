@@ -21,7 +21,9 @@ jobs:
       - name: Install web dependencies
         run: npm ci
       - name: Restore original full-resolution player textures
-        run: cp blender/bodies/tripo/tripo-player-ue5.glb public/characters/tripo-player-ue5.glb
+        run: |
+          cp blender/bodies/tripo/tripo-player-ue5.glb public/characters/tripo-player-ue5.glb
+          test "$(stat -c%s public/characters/tripo-player-ue5.glb)" -gt 10000000
       - name: Build game
         run: npm run build
       - name: Create Capacitor Android wrapper
