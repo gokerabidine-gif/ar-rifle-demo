@@ -601,18 +601,16 @@ export class Player {
     } else {
       _v.set(this.pos.x, this.pos.y + 1.5 - CROUCH_DROP * this.crouch, this.pos.z);
       this._pivot.lerp(_v, 1 - Math.exp(-22 * dt));
-      const back = mix(mix(mix(3.3, 2.8, this.aim), 3.7, this.sprint), 1.35, this.sights);
-      _v.set(mix(0.6, 0.5, this.sights), mix(0.05, 0.24, this.sights), back).applyQuaternion(q).add(this._pivot);
+      // Fixed third-person follow distance: no zoom for aiming, firing, reloading or sprinting.
+      // Keep the same shoulder offset and field of view in every on-foot action.
+      const back = 3.3;
+      _v.set(0.6, 0.05, back).applyQuaternion(q).add(this._pivot);
       _v.y = Math.max(_v.y, this.pos.y + 0.25);
       camera.position.copy(_v);
-      fov = mix(mix(50, 56, this.sprint), 32, this.sights);
-      if (life) {
-        // the view rides the footfalls: a bob and a slight roll, stronger at a run
-        camera.position.y += life.nod * 0.55;
-        q.multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), life.roll * 0.3));
-      }
+      fov = 50;
+      // Deliberately omit footfall bob, recoil translation and camera shake here:
+      // they made the third-person view appear to move closer/farther during action.
     }
-    camera.position.add(_v.set(this.shakeX.x, this.shakeY.x, 0).applyQuaternion(q));
     camera.quaternion.copy(q);
     this._fov = damp(this._fov, fov, 14, dt);
     const shown = this._fov + this.punch.x;
