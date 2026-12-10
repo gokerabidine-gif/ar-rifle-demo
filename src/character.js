@@ -907,8 +907,11 @@ export class Character {
       const run = (wRun + wSprint) / gait;
       // (on a slope, up or down, the steps shorten and come quicker)
       const hillStep = 1 - 0.3 * Math.min(0.6, Math.abs(this.grade));
-      this.stride = this._stride.to(THREE.MathUtils.clamp(k / quick, 0.3, mix(WALK_STRIDE, RUN_STRIDE, run)) * hillStep, 0.1, dt) * this._vary.stride.x;
-      const rate = THREE.MathUtils.clamp(k / this.stride, 0.7, 1.6);
+      // Running uses a shorter stride and a quicker cadence, while keeping foot travel
+      // matched to ground speed. Walking remains on its original authored timing.
+      const runCadence = mix(1, 0.84, clamp01(run));
+      this.stride = this._stride.to(THREE.MathUtils.clamp(k / quick, 0.3, mix(WALK_STRIDE, RUN_STRIDE, run)) * hillStep * runCadence, 0.1, dt) * this._vary.stride.x;
+      const rate = THREE.MathUtils.clamp(k / this.stride, 0.7, mix(1.6, 1.9, clamp01(run)));
       this.phase += (rate * dt) / duration;
       this._phaseRate = rate / duration; // cycles a second, for looking ahead to a footfall (_landing)
     }
