@@ -9,8 +9,8 @@ import { SPEED, Smooth, damp, wrapAngle } from './character.js';
 import { Move, pivotFor } from './moves.js';
 import { onStairs } from './ground.js';
 
-const ACCELERATION = 8.5; // m/s^2, softer take-off without reducing top speed
-const BRAKING = 11.5; // smoother release without a sudden stop
+const ACCELERATION = 14; // m/s^2: responsive acceleration, eased by Smooth
+const BRAKING = 16; // m/s^2: responsive but eased braking
 const RADIUS = 0.34; // the character's footprint
 const LOOK = 0.0023; // rad per pixel of mouse travel
 const PITCH_MIN = -1.2;
@@ -238,7 +238,7 @@ export class Player {
       } else if (moving && !this._pending) targetYaw = Math.atan2(-_dir.x, -_dir.z);
       const off = wrapAngle(targetYaw - this.yaw);
       this._yaw.x = this.yaw;
-      this.yaw = wrapAngle(this._yaw.to(this.yaw + off, strafe ? 0.15 : sprinting ? 0.18 : 0.13, dt, strafe ? 9 : 10));
+      this.yaw = wrapAngle(this._yaw.to(this.yaw + off, strafe ? 0.12 : sprinting ? 0.15 : 0.11, dt, strafe ? 12 : 13));
 
       if (moving && !strafe) {
         // Run where the body faces, and ease off through a sharp turn so the legs can follow it.
@@ -250,7 +250,7 @@ export class Player {
       // Ease into and out of a pace: speed builds and dies away on a curve, never a straight ramp.
       // (Waiting for the footfall that an about-turn begins on, the body keeps its pace.)
       if (!this._pending) {
-        const time = moving ? 0.20 : 0.22;
+        const time = moving ? 0.14 : 0.18;
         this._vx.x = this.vel.x;
         this._vz.x = this.vel.z;
         this.vel.x = this._vx.to(_dir.x, time, dt, moving ? ACCELERATION * 1.6 : BRAKING * 1.6);
@@ -451,7 +451,7 @@ export class Player {
           this.move = new Move(motion, 'pivot', clips, this.pos, this.yaw, { turn: scale, travel: Math.min(1, scale) });
         }
       } else if (!shouldered && Math.abs(away) < PIVOT_LEAST) this._following = false;
-    } else if (this.speed < 0.2 && moving && !this._wasMoving && mz > 0 && mx === 0 && !shouldered && !this.firstPerson) {
+    } else if (false && this.speed < 0.2 && moving && !this._wasMoving && mz > 0 && mx === 0 && !shouldered && !this.firstPerson) {
       // setting off forward (from standing, not passing through a standstill in a reversal), from
       // where the body faces to where the view does
       const bend = wrapAngle(this.camYaw - this.yaw);
@@ -460,7 +460,7 @@ export class Player {
         this.move = new Move(motion, 'start', [[clip, 1]], this.pos, this.yaw, { bend });
         this._following = true;
       }
-    } else if (!moving && this._wasMoving && !shouldered && Math.abs(this.heading) < 0.3) {
+    } else if (false && !moving && this._wasMoving && !shouldered && Math.abs(this.heading) < 0.3) {
       // stopping from the forward walk or jog: at once, wherever the stride is. The stops begin
       // at each eighth of the loop's cycle; the one just behind the legs' phase is begun the rest
       // of the way in, so its feet are where the loop has them now.
