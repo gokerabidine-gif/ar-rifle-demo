@@ -32,6 +32,24 @@ jobs:
           npx cap init "AR Rifle Demo" com.gokerabidine.arrifledemo --web-dir=dist
           npx cap add android
           npx cap sync android
+      - name: Request 90 Hz Android display mode
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(files) != 1:
+              raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
+          p = files[0]
+          s = p.read_text()
+          if "preferredRefreshRate = 90f" not in s:
+              s = s.replace("import android.os.Bundle;", "import android.os.Bundle;\\nimport android.view.WindowManager;")
+              marker = "super.onCreate(savedInstanceState);"
+              if marker not in s:
+                  raise SystemExit("MainActivity onCreate marker not found")
+              s = s.replace(marker, marker + "\\n        WindowManager.LayoutParams displayParams = getWindow().getAttributes();\\n        displayParams.preferredRefreshRate = 90f;\\n        getWindow().setAttributes(displayParams);", 1)
+              p.write_text(s)
+          PY
       - name: Build debug APK
         run: |
           cd android
