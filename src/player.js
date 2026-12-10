@@ -76,6 +76,7 @@ export class Player {
     this.camYaw = 0;
     this.camPitch = -0.1;
     this.firstPerson = false;
+    this.orbitView = true; // free 360-degree camera orbit while standing still
     this.obstacles = []; // { minX, maxX, minZ, maxZ }
     this.bounds = { minX: -48, maxX: 48, minZ: -23, maxZ: 48 };
 
@@ -227,10 +228,13 @@ export class Player {
       let targetYaw = this.yaw;
       if (strafe) {
         const away = Math.abs(wrapAngle(this.camYaw - this.yaw));
-        const free = !moving && !shouldered && !this.firstPerson && this.speed < 0.2;
-        if (!free || away > LOOK_FREE) this._following = true;
-        else if (away < 0.05) this._following = false;
-        if (this._following && !this._onSpot(moving)) targetYaw = this.camYaw;
+        const free = this.orbitView && !moving && !shouldered && !this.firstPerson && this.speed < 0.2;
+        if (free) this._following = false;
+        else {
+          if (away > LOOK_FREE || moving || shouldered || this.firstPerson) this._following = true;
+          else if (away < 0.05) this._following = false;
+          if (this._following && !this._onSpot(moving)) targetYaw = this.camYaw;
+        }
       } else if (moving && !this._pending) targetYaw = Math.atan2(-_dir.x, -_dir.z);
       const off = wrapAngle(targetYaw - this.yaw);
       this._yaw.x = this.yaw;
@@ -425,6 +429,11 @@ export class Player {
     }
     const standing = !moving && this.speed < 0.2 && !this.firstPerson;
     const fwd = -Math.sin(this.yaw) * this.vel.x - Math.cos(this.yaw) * this.vel.z;
+    if (this.orbitView && standing && !shouldered) {
+      this._following = false;
+      this._wasMoving = moving;
+      return;
+    }
     if (standing && strafe) {
       // turning on the spot
       const away = wrapAngle(this.camYaw - this.yaw);
