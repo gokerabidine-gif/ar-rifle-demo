@@ -18,7 +18,7 @@ const PITCH_MAX = 1.1;
 const SHOULDER_HOLD = 0.5; // s the rifle stays up after the trigger is let go
 const READY_HOLD = 2.4; // s it then stays at the ready before going back down
 const SIGHTED_SPEED = 1.15; // m/s while looking down the sights
-const SPRINT_AFTER = 0.9; // s of running before it becomes a sprint
+const SPRINT_AFTER = 0.65; // s of running before it becomes a sprint
 // Share of the forward pace kept stepping sideways and backing up. Side steps cannot be long
 // (the trailing foot only closes up to the leading one, it never crosses it, so each cycle
 // the feet open as wide as the ground covered), so they come quicker and cover less ground.
