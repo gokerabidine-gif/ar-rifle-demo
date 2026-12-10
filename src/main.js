@@ -1996,8 +1996,18 @@ async function main() {
   const afterRender = []; // callbacks for the end of the next frame, while the canvas still holds it
   let last = performance.now();
   let frames = 0;
+  // Request a 90 FPS render cadence without changing the full-quality render scale.
+  // The display/browser still determines the maximum cadence it can actually present.
+  const TARGET_FRAME_MS = 1000 / 90;
+  let frameDebt = 0;
+  let lastCallback = last;
   performance.mark('load:loop'); // (the first frame waits for the browser's next animation frame)
   renderer.setAnimationLoop((now) => {
+    const elapsed = Math.max(0, Math.min(now - lastCallback, 100));
+    lastCallback = now;
+    frameDebt += elapsed;
+    if (frameDebt + 0.25 < TARGET_FRAME_MS) return;
+    frameDebt = Math.max(0, frameDebt - TARGET_FRAME_MS);
     const dt = THREE.MathUtils.clamp((now - last) / 1000, 0, 0.05) * timeScale; // the first timestamp can predate `last`
     last = now;
     if (frames < 2) performance.mark(`load:frame${frames + 1}-start`);
