@@ -52,7 +52,7 @@ export const ROSTER = [
 ];
 
 /** Ground speeds (m/s) forward at which the walk, jog and sprint clips are shown on their own. */
-export const SPEED = { walk: 1.45, run: 3.6, sprint: 5.2 };
+export const SPEED = { walk: 1.9, run: 4.8, sprint: 6.8 };
 
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const CHAIN = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'];
@@ -76,8 +76,8 @@ const VARY_PLACE = 0.012;
 // The clips step at their own length: the walk's, authored on bent knees, may stretch only this
 // far when the ground goes faster than it was made for, the jog's and sprint's a little further
 // (setting off, a turn while running).
-const WALK_STRIDE = 1.15;
-const RUN_STRIDE = 1.3;
+const WALK_STRIDE = 1.35;
+const RUN_STRIDE = 1.6;
 // Running (Shift), the body turns to the way it goes; while it turns, the legs take the clips for
 // the way they are going, but no further round than the diagonal (rad): a side shuffle's trailing
 // foot closes right up to the leading one, which a body turning under it would tread on.
