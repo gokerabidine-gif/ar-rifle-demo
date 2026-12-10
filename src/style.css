@@ -543,3 +543,14 @@ kbd {
   .touch-left-actions { bottom:145px; }
   .touch-medium { width:48px;height:48px; }
 }
+
+
+/* Clean play view: hide the desktop keyboard-help panel on every screen. */
+.top-left { display:none !important; }
+
+/* Keep the three utility buttons clear of the live status panel. */
+.touch-top-actions {
+  left:12px;
+  right:auto;
+  top:12px;
+}
