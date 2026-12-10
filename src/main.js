@@ -2003,6 +2003,9 @@ async function main() {
     if (frames < 2) performance.mark(`load:frame${frames + 1}-start`);
     meter.begin(now);
     step(dt);
+    // Lock the full-quality render path every frame, including while the camera is being rotated.
+    // Camera movement must never trigger the plain/low-quality path.
+    if (look.quality !== 'full') look.quality = 'full';
     if (viewW > 0 && viewH > 0) look.render();
     meter.end(); // ((V9) frame times, the adaptive render scale, the readout: adapt.js)
     if (frames < 2) performance.mark(`load:frame${frames + 1}-end`);
