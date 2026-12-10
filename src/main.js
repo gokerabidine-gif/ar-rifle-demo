@@ -55,6 +55,7 @@ const ui = {
   aim: $('btn-aim'),
   camera: $('btn-camera'),
   fresh: $('btn-new'),
+  autoRun: $('btn-auto-run'),
   picture: $('picture'),
   footHud: $('foot-hud'),
   carHud: $('car-hud'),
@@ -280,6 +281,7 @@ async function main() {
     right: false,
     sprint: false,
     jog: false, // toggled: jog instead of walking
+    autoRun: false, // toggled mobile auto-sprint
     aim: false, // worked out each frame from the two below
     aimHeld: false,
     aimToggle: false,
@@ -597,6 +599,12 @@ async function main() {
       case 'KeyX':
         if (down) input.jog = !input.jog;
         break;
+      case 'KeyZ':
+        if (down) {
+          input.autoRun = !input.autoRun;
+          ui.autoRun.classList.toggle('down', input.autoRun);
+        }
+        break;
       case 'KeyC':
         // (not Ctrl: Ctrl+W closes the browser tab)
         if (down) player.toggleCrouch();
@@ -660,6 +668,8 @@ async function main() {
     fly.fwd = fly.back = fly.left = fly.right = fly.pedL = fly.pedR = fly.up = fly.down = false;
     vehicles.carCams.leanHeld = vehicles.heliCams.leanHeld = false;
     input.forward = input.back = input.left = input.right = input.sprint = false;
+    input.autoRun = false;
+    ui.autoRun.classList.remove('down');
     input.fireKey = input.fireMouse = input.fireButton = input.aimHeld = false;
     ui.fire.classList.remove('down');
   };
@@ -1647,6 +1657,8 @@ async function main() {
     const swapping = !!swap;
     // (no aiming with the hands busy: the reload and the swap bring the gun in to the body)
     const busy = weapon.state === 'reloading' || swapping;
+    input.forward = held.has('KeyW') || held.has('ArrowUp') || input.autoRun;
+    input.sprint = held.has('ShiftLeft') || held.has('ShiftRight') || input.autoRun;
     player.update(dt, input, busy, busy);
     // ((V10) the settle at the door moves the root itself (p.vel 0): the legs are told the speed it is moving at, so the
     // gait slows into the stance instead of dropping to a stand in one frame)
