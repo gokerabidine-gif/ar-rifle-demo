@@ -609,8 +609,10 @@ export class Character {
           o.castShadow = true;
           o.receiveShadow = true;
           o.frustumCulled = false; // its bounds are for the rest pose
-          for (const key of ['map', 'normalMap', 'roughnessMap']) {
-            if (o.material[key]) o.material[key].anisotropy = 8;
+          for (const material of (Array.isArray(o.material) ? o.material : [o.material])) {
+            for (const value of Object.values(material)) {
+              if (value && value.isTexture) value.anisotropy = 16;
+            }
           }
         }
       });
