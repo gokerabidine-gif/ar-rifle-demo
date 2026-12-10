@@ -32,7 +32,7 @@ jobs:
           npx cap init "AR Rifle Demo" com.gokerabidine.arrifledemo --web-dir=dist
           npx cap add android
           npx cap sync android
-      - name: Request 90 Hz Android display mode
+      - name: Request 120 Hz Android display mode
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -41,7 +41,7 @@ jobs:
               raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
           p = files[0]
           s = p.read_text()
-          if "preferredRefreshRate = 90f" not in s:
+          if "preferredRefreshRate = 120f" not in s:
               import_marker = "import com.getcapacitor.BridgeActivity;"
               class_marker = "extends BridgeActivity {"
               if import_marker not in s or class_marker not in s:
@@ -52,7 +52,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   WindowManager.LayoutParams displayParams = getWindow().getAttributes();
-                  displayParams.preferredRefreshRate = 90f;
+                  displayParams.preferredRefreshRate = 120f;
                   getWindow().setAttributes(displayParams);
               }
           """
