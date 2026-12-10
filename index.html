@@ -135,19 +135,23 @@
           const len=Math.hypot(dx,dy), scale=len>max?max/len:1; dx*=scale; dy*=scale;
           knob.style.transform=`translate(${dx}px,${dy}px)`;
           const next=[];
-          if (Math.hypot(dx,dy)>max*.2) {
+          const pushed = Math.hypot(dx,dy)>max*.2;
+          if (pushed) {
             if (dy < -max*.25) next.push('KeyW');
             if (dy > max*.25) next.push('KeyS');
             if (dx < -max*.25) next.push('KeyA');
             if (dx > max*.25) next.push('KeyD');
           }
+          // The mobile stick automatically requests sprint whenever it is pushed
+          // away from its dead zone, regardless of the movement direction.
+          send('ShiftRight', pushed);
           dirs.forEach(k=>{if(!next.includes(k))send(k,false)});
           next.forEach(k=>{if(!dirs.includes(k))send(k,true)});
           dirs=next;
         };
         stick.addEventListener('pointerdown', ev=>{ev.preventDefault();pointer=ev.pointerId;stick.setPointerCapture(pointer);updateStick(ev)});
         stick.addEventListener('pointermove', ev=>{if(ev.pointerId===pointer)updateStick(ev)});
-        const stop=ev=>{if(pointer!==null && ev.pointerId===pointer){dirs.forEach(k=>send(k,false));dirs=[];pointer=null;knob.style.transform='translate(0,0)'}};
+        const stop=ev=>{if(pointer!==null && ev.pointerId===pointer){dirs.forEach(k=>send(k,false));send('ShiftRight',false);dirs=[];pointer=null;knob.style.transform='translate(0,0)'}};
         stick.addEventListener('pointerup',stop); stick.addEventListener('pointercancel',stop); stick.addEventListener('lostpointercapture',stop);
         window.addEventListener('blur',()=>{[...active].forEach(k=>send(k,false));dirs.forEach(k=>send(k,false));dirs=[];});
       })();
