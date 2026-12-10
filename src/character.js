@@ -71,7 +71,7 @@ const BACK_LEAN = [0.05, 0.08, 0.1, 0.05, 0];
 // How much each step may differ from the usual, either way (share): its length, how far the
 // shoulders turn and the trunk tips and nods with it, how far the hips sway and how hard the
 // foot comes down. And how much further out or in a foot may be put down (m).
-const VARY = { stride: 0.05, yaw: 0.25, roll: 0.25, nod: 0.3, sway: 0.2, hit: 0.3 };
+const VARY = { stride: 0.02, yaw: 0.18, roll: 0.18, nod: 0.22, sway: 0.16, hit: 0.3 };
 const VARY_PLACE = 0.012;
 // The clips step at their own length: the walk's, authored on bent knees, may stretch only this
 // far when the ground goes faster than it was made for, the jog's and sprint's a little further
@@ -91,8 +91,8 @@ const TURN_DIR = Math.PI / 4;
 // (rad) from a held foot swivels it on its ball, as a pivot does, rather than tearing it off
 // the ground. Let go, the foot rejoins the clip's path in about `rejoin` seconds, starting
 // from standing still, so there is no jolt.
-const LOCK = { low: 0.04, reach: 1, turn: 0.7, rejoin: 0.2 };
-const CATCH_TIME = 0.25; // s, a foot let go far from the clip's path is in the air this long
+const LOCK = { low: 0.04, reach: 1, turn: 0.78, rejoin: 0.26 };
+const CATCH_TIME = 0.29; // s, a foot let go far from the clip's path is in the air this long
 const TOE_CLEAR = 0.025; // m, the least the ball or heel of a swinging foot clears the ground by
 // back of the heel from the ankle, foot frame (1 cm above the sole): set per body (table foot.heel)
 export const HEEL = new THREE.Vector3(0, -0.07, -0.05);
@@ -909,9 +909,9 @@ export class Character {
       const hillStep = 1 - 0.3 * Math.min(0.6, Math.abs(this.grade));
       // Running uses a shorter stride and a quicker cadence, while keeping foot travel
       // matched to ground speed. Walking remains on its original authored timing.
-      const runCadence = mix(1, 0.70, clamp01(run));
-      this.stride = this._stride.to(THREE.MathUtils.clamp(k / quick, 0.3, mix(WALK_STRIDE, RUN_STRIDE, run)) * hillStep * runCadence, 0.1, dt) * this._vary.stride.x;
-      const rate = THREE.MathUtils.clamp(k / this.stride, 0.7, mix(2.0, 2.65, clamp01(run)));
+      const runCadence = mix(1, 0.88, clamp01(run));
+      this.stride = this._stride.to(THREE.MathUtils.clamp(k / quick, 0.3, mix(WALK_STRIDE, RUN_STRIDE, run)) * hillStep * runCadence, 0.16, dt) * this._vary.stride.x;
+      const rate = THREE.MathUtils.clamp(k / this.stride, 0.7, mix(2.0, 2.35, clamp01(run)));
       this.phase += (rate * dt) / duration;
       this._phaseRate = rate / duration; // cycles a second, for looking ahead to a footfall (_landing)
     }
