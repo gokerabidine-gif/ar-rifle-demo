@@ -57,6 +57,7 @@ const ui = {
   fresh: $('btn-new'),
   autoRun: $('btn-auto-run'),
   highGraphics: $('btn-high-graphics'),
+  orbit: $('camera-orbit'),
   picture: $('picture'),
   footHud: $('foot-hud'),
   carHud: $('car-hud'),
@@ -111,12 +112,13 @@ async function main() {
   const renderer = new THREE.WebGPURenderer({ canvas: ui.canvas, antialias: true, trackTimestamp: new URLSearchParams(location.search).has('gputime') });
   // (V4) render scale: at most 1.5 device pixels per CSS pixel (2048 x 1536 -> 1536 x 1152 in the 1024 x 768 pane, 1.78 x
   // fewer pixels; the GPU's share of a frame 6.2 -> 3.7 ms); a display at 1 or 1.5 is drawn at its own resolution
-  const maxScale = Math.min(window.devicePixelRatio, PERF.scale ? 1.5 : 2);
+  // Mobile HIGH mode: keep the full render scale; do not adaptively lower resolution.
+  const maxScale = Math.min(window.devicePixelRatio, 2);
   renderer.setPixelRatio(maxScale);
   renderer.setSize(Math.max(1, ui.canvas.clientWidth), Math.max(1, ui.canvas.clientHeight), false);
   await renderer.init();
   // ((V9) adaptive render scale between 1.5 and 1.0 device pixels per CSS pixel, and the ` key's frame-time readout)
-  const meter = new FrameMeter(renderer, { max: maxScale, floor: 1.0, enabled: PERF.adapt, el: $('perf') });
+  const meter = new FrameMeter(renderer, { max: maxScale, floor: maxScale, enabled: false, el: $('perf') });
   performance.mark('load:renderer');
   const webgpu = renderer.backend.isWebGPUBackend === true;
   ui.backend.textContent = webgpu ? 'WebGPU' : 'WebGL 2 fallback';
@@ -745,11 +747,45 @@ async function main() {
   ui.aim.addEventListener('click', () => setAimToggle(!input.aimToggle));
   ui.camera.addEventListener('click', () => setCamera(cameraMode + 1));
   ui.fresh.addEventListener('click', nextBody);
-  ui.highGraphics.addEventListener('click', () => {
+  const enableHighGraphics = () => {
     look.quality = 'full';
+    if (look.pipeline) look.show(null);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(Math.max(1, ui.canvas.clientWidth), Math.max(1, ui.canvas.clientHeight), false);
     setQuality('full');
     ui.highGraphics.classList.add('down');
-  });
+    ui.highGraphics.setAttribute('aria-label', 'High graphics active');
+    ui.highGraphics.querySelector('small').textContent = 'HIGH ON';
+  };
+  enableHighGraphics();
+  ui.highGraphics.addEventListener('click', enableHighGraphics);
+
+  // Dedicated touch surface for camera orbit. It changes look input only; it never sends movement.
+  if (ui.orbit) {
+    let orbitPointer = null;
+    let orbitX = 0;
+    let orbitY = 0;
+    ui.orbit.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      orbitPointer = ev.pointerId;
+      orbitX = ev.clientX;
+      orbitY = ev.clientY;
+      ui.orbit.setPointerCapture(ev.pointerId);
+    });
+    ui.orbit.addEventListener('pointermove', (ev) => {
+      if (ev.pointerId !== orbitPointer) return;
+      input.lookX += ev.clientX - orbitX;
+      input.lookY += ev.clientY - orbitY;
+      orbitX = ev.clientX;
+      orbitY = ev.clientY;
+    });
+    const endOrbit = (ev) => {
+      if (ev.pointerId === orbitPointer) orbitPointer = null;
+    };
+    ui.orbit.addEventListener('pointerup', endOrbit);
+    ui.orbit.addEventListener('pointercancel', endOrbit);
+    ui.orbit.addEventListener('lostpointercapture', endOrbit);
+  }
   for (const button of [ui.fire, ui.reload, ui.aim, ui.swap, ui.camera, ui.fresh]) {
     button.addEventListener('keydown', (ev) => ev.code === 'Space' && ev.preventDefault()); // Space fires, never clicks
     button.addEventListener('click', () => button.blur());
