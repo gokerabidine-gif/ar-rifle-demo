@@ -554,3 +554,22 @@ kbd {
   right:auto;
   top:12px;
 }
+
+
+/* Dedicated central swipe zone: orbit the view without moving or turning the character. */
+#camera-orbit {
+  position:absolute;
+  left:28%;
+  right:30%;
+  top:18%;
+  bottom:30%;
+  pointer-events:auto;
+  touch-action:none;
+  background:transparent;
+  z-index:0;
+}
+#touch-controls .touch-top-actions,
+#touch-controls .touch-left-actions,
+#touch-controls .touch-combat,
+#touch-controls .touch-interact,
+#touch-controls #move-stick { z-index:1; }
