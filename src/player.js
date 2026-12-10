@@ -9,21 +9,21 @@ import { SPEED, Smooth, damp, wrapAngle } from './character.js';
 import { Move, pivotFor } from './moves.js';
 import { onStairs } from './ground.js';
 
-const ACCELERATION = 14; // m/s^2: responsive acceleration, eased by Smooth
-const BRAKING = 16; // m/s^2: responsive but eased braking
+const ACCELERATION = 20; // m/s^2: fast, controlled Warzone-style acceleration
+const BRAKING = 20; // m/s^2: quick controlled stopping
 const RADIUS = 0.34; // the character's footprint
 const LOOK = 0.0023; // rad per pixel of mouse travel
 const PITCH_MIN = -1.2;
 const PITCH_MAX = 1.1;
 const SHOULDER_HOLD = 0.5; // s the rifle stays up after the trigger is let go
 const READY_HOLD = 2.4; // s it then stays at the ready before going back down
-const SIGHTED_SPEED = 1.8; // m/s while looking down the sights
-const SPRINT_AFTER = 0.35; // s of running before it becomes a sprint
+const SIGHTED_SPEED = 2.2; // m/s while looking down the sights
+const SPRINT_AFTER = 0.20; // s of running before it becomes a sprint
 // Share of the forward pace kept stepping sideways and backing up. Side steps cannot be long
 // (the trailing foot only closes up to the leading one, it never crosses it, so each cycle
 // the feet open as wide as the ground covered), so they come quicker and cover less ground.
-const SIDE_PACE = 0.78;
-const BACK_PACE = 0.85;
+const SIDE_PACE = 0.85;
+const BACK_PACE = 0.92;
 const LOOK_FREE = 0.9; // rad the view can leave a standing, carried body before it turns after it
 // Turning on the spot: shouldered, the trunk and head take the view this far round (rad) before the
 // legs turn; a turn is not begun for less than PIVOT_LEAST.
@@ -40,7 +40,7 @@ const RUN_TURN_SPEED = 2.6;
 // The crouch: C toggles it; Shift (a run) or the jog stands the body up. Crouched it walks at
 // CROUCH_SPEED forward (the same pace ellipse sideways and back). Going down or coming up standing
 // plays the authored clip (rifle-crouch-down / -up); moving, the crouch blends in over CROUCH_TIME.
-export const CROUCH_SPEED = 1.35;
+export const CROUCH_SPEED = 1.6;
 const CROUCH_TIME = 0.35;
 const STAIRS_WALK = 0.85; // m/s on stairs: a tread a step at the walk's cadence
 const STAIRS_RUN = 1.9;
@@ -250,7 +250,7 @@ export class Player {
       // Ease into and out of a pace: speed builds and dies away on a curve, never a straight ramp.
       // (Waiting for the footfall that an about-turn begins on, the body keeps its pace.)
       if (!this._pending) {
-        const time = moving ? 0.14 : 0.18;
+        const time = moving ? 0.10 : 0.14;
         this._vx.x = this.vel.x;
         this._vz.x = this.vel.z;
         this.vel.x = this._vx.to(_dir.x, time, dt, moving ? ACCELERATION * 1.6 : BRAKING * 1.6);
