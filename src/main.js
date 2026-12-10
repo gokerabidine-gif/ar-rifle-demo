@@ -1998,7 +1998,7 @@ async function main() {
   let frames = 0;
   // Request a 90 FPS render cadence without changing the full-quality render scale.
   // The display/browser still determines the maximum cadence it can actually present.
-  const TARGET_FRAME_MS = 1000 / 90;
+  const TARGET_FRAME_MS = 1000 / 120; // request 120 FPS when the display and browser deliver 120 Hz callbacks
   let frameDebt = 0;
   let lastCallback = last;
   performance.mark('load:loop'); // (the first frame waits for the browser's next animation frame)
